@@ -138,8 +138,9 @@ function writeAgenda_(cell, snap, S, width) {
   if (snap.stake) S(cell.appendParagraph(snap.stake), { size: 0.85, color: MUTED, align: A.CENTER, after: 4 });
   if (snap.ward) S(cell.appendParagraph('Sacrament Meeting'), { size: 1.25, align: A.CENTER, after: 2 });
   S(cell.appendParagraph(snap.dateLabel), { size: 0.95, color: MUTED, align: A.CENTER, after: 1 });
-  var times = scheduleLine(snap.classesTime, snap.meetingTime);
-  if (times) S(cell.appendParagraph(times), { size: 0.9, color: MUTED, align: A.CENTER, after: 2 });
+  (snap.scheduleLines || []).forEach(function (line) {
+    S(cell.appendParagraph(line), { size: 0.9, color: MUTED, align: A.CENTER, after: 1 });
+  });
   if (snap.location) S(cell.appendParagraph(snap.location), { size: 0.9, color: MUTED, align: A.CENTER, after: 2 });
   rule_(cell, S);
 

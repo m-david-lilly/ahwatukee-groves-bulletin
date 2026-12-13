@@ -22,7 +22,7 @@ var ANNOUNCEMENT_HEADERS = ['Submitted', 'Status', 'Order', 'Title', 'Details', 
   'Run From', 'Run Through', 'Public Contact', 'Submitted By', 'Submitter Contact', 'Manager Notes', 'ID', 'Source',
   'Start Time', 'End Time', 'Link'];
 // Bump when SETTING_DEFAULTS or the tab layout changes; the web app then upgrades the tabs itself.
-var SETUP_VERSION = 9;
+var SETUP_VERSION = 10;
 var ANNOUNCEMENT_STATUSES = ['Pending', 'Approved', 'Rejected', 'Archived'];
 
 // Admin page field -> sheet column, with the longest text allowed.
@@ -42,7 +42,8 @@ var REPLACED_DEFAULTS = {
 var SETTING_DEFAULTS = [
   ['Ward Name', 'Ahwatukee Groves Ward', 'Shown at the top of both bulletins'],
   ['Stake Name', 'Tempe Arizona West Stake', 'Shown under the ward name (blank = leave off)'],
-  ['Classes Time', '10:00 AM', 'When Sunday School / classes start (blank = leave off)'],
+  ['Sunday Schedule', '', 'Class times, one per line or separated by ; (e.g. Sunday School 10:05 AM – 10:30 AM). Shown before the sacrament meeting time; blank = use Classes Time'],
+  ['Classes Time', '10:00 AM', 'When Sunday School / classes start, used only when Sunday Schedule is blank (blank = leave off)'],
   ['Meeting Time', '11:10 AM', 'When sacrament meeting starts'],
   ['Ward Activities Feed', 'https://cdn.yextapis.com/v2/accounts/2970756/content/getUnitEventDetails?api_key=ac142022779c885e6473eee98a14b9c1&v=20250101&id=chq-unit-187305', 'Unofficial feed behind the activity list on the ward website; used by the Ward website tab on the admin page. Blank = turn the tab off'],
   ['Ward Website', 'https://local.churchofjesuschrist.org/en/units/us/az/ahwatukee-groves-ward', 'Linked from both bulletins (blank = leave off)'],
@@ -438,6 +439,7 @@ function buildSnapshot_(ss, settings) {
     stake: String(settings['Stake Name'] || ''),
     meetingTime: String(settings['Meeting Time'] || ''),
     classesTime: String(settings['Classes Time'] || ''),
+    scheduleLines: scheduleLines(settings['Sunday Schedule'], settings['Classes Time'], settings['Meeting Time']),
     wardWebsite: String(settings['Ward Website'] || ''),
     missionaryMeals: String(settings['Missionary Meals Link'] || ''),
     listenApp: { name: String(settings['Listening App Name'] || ''), ios: String(settings['Listening App iPhone Link'] || ''),

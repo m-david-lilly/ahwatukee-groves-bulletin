@@ -108,9 +108,10 @@
     if (d.stake) h.push('<div class="stake">' + esc(d.stake) + '</div>');
     if (d.ward) h.push('<div class="sub">Sacrament Meeting</div>');
     h.push('<div class="when">' + esc(d.dateLabel) + '</div>');
-    var times = [d.classesTime ? 'Classes ' + d.classesTime : '', d.meetingTime ? 'Sacrament Meeting ' + d.meetingTime : '']
-      .filter(Boolean).join(' · ');
-    if (times) h.push('<div class="when">' + esc(times) + '</div>');
+    // scheduleLines: one line per class, then sacrament meeting. Older snapshots only have the two times.
+    var times = d.scheduleLines || [[d.classesTime ? 'Classes ' + d.classesTime : '',
+      d.meetingTime ? 'Sacrament Meeting ' + d.meetingTime : ''].filter(Boolean).join(' · ')].filter(Boolean);
+    times.forEach(function (t) { h.push('<div class="when">' + esc(t) + '</div>'); });
     if (d.location) h.push('<div class="when">' + esc(d.location) + '</div>');
     h.push('</header><div class="grid">');
 

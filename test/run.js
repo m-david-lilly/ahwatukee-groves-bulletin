@@ -11,7 +11,7 @@ vm.createContext(ctx);
 for (const f of ['HymnLinks.gs', 'Model.gs']) {
   vm.runInContext(fs.readFileSync(path.join(root, 'apps-script', f), 'utf8'), ctx);
 }
-const { buildAgenda, selectAnnouncements, parseHymn, formatYmd, nextSundayYmd, scheduleLine, defaultRunThrough,
+const { buildAgenda, selectAnnouncements, parseHymn, formatYmd, nextSundayYmd, scheduleLine, scheduleLines, defaultRunThrough,
   wardFeedEvents, eventAnnouncementDetails, clockTime, timeRange, eventTimes, cleanLink, addMonthsYmd, newWardEvents } = ctx;
 
 // "Current Week" tab as it looked on 2026-10-07 (a Fast Sunday).
@@ -99,6 +99,12 @@ assert.strictEqual(selectAnnouncements(ann, '2026-10-31').map((a) => a.title).jo
 
 assert.strictEqual(scheduleLine('10:00 AM', '11:15 AM'), 'Classes 10:00 AM  ·  Sacrament Meeting 11:15 AM');
 assert.strictEqual(scheduleLine('', '11:15 AM'), 'Sacrament Meeting 11:15 AM');
+// A "Sunday Schedule" setting (one line per class, separated by new lines or ";") replaces the
+// "Classes" line; sacrament meeting still comes last. Blank schedule falls back to Classes Time.
+assert.strictEqual(JSON.stringify(scheduleLines('Sunday School 10:05 AM – 10:30 AM;  Primary 10:05 AM – 11:00 AM\n\nPriesthood 10:35 AM', '10:00 AM', '11:10 AM')),
+  JSON.stringify(['Sunday School 10:05 AM – 10:30 AM', 'Primary 10:05 AM – 11:00 AM', 'Priesthood 10:35 AM', 'Sacrament Meeting 11:10 AM']));
+assert.strictEqual(JSON.stringify(scheduleLines('', '10:00 AM', '11:10 AM')), JSON.stringify(['Classes 10:00 AM', 'Sacrament Meeting 11:10 AM']));
+assert.strictEqual(JSON.stringify(scheduleLines('  ', '', '')), '[]');
 
 // New submissions: an explicit stop date or an event date wins; otherwise one Sunday only.
 assert.strictEqual(defaultRunThrough('2026-10-11', '2026-10-25', '', '2026-10-11'), '2026-10-25');
@@ -186,7 +192,9 @@ console.log('All model tests passed.');
 
 // ---- previews: render the Apps Script templates with sample data
 const snap = {
-  ward: 'Ahwatukee Groves Ward', stake: 'Tempe Arizona West Stake', meetingTime: '11:15 AM', classesTime: '10:00 AM', location: '', footer: '',
+  ward: 'Ahwatukee Groves Ward', stake: 'Tempe Arizona West Stake', meetingTime: '11:10 AM', classesTime: '10:00 AM', location: '', footer: '',
+  scheduleLines: ['Sunday School 10:05 AM – 10:30 AM', 'Primary 10:05 AM – 11:00 AM',
+    'Priesthood, Relief Society, & Young Women 10:35 AM – 11:00 AM', 'Sacrament Meeting 11:10 AM'],
   deadline: 'Thursday at 5:00 PM', sundayYmd: '2026-10-11', dateLabel: formatYmd('2026-10-11', 'full'),
   agenda: fast, announcements: picked, publishedAt: 'Sat Oct 10 at 6:02 PM', submitUrl: 'submit.html',
   wardWebsite: 'https://example.org/ward', missionaryMeals: 'https://example.org/meals',

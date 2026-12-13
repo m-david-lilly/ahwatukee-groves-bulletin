@@ -242,6 +242,17 @@ function formatYmd(ymd, style) {
   return style === 'full' ? s + ', ' + p[0] : s;
 }
 
+/**
+ * The Sunday schedule as separate lines: the "Sunday Schedule" setting (one class per line,
+ * split on new lines or ";") or, when that is blank, "Classes <time>"; then sacrament meeting.
+ */
+function scheduleLines(schedule, classesTime, meetingTime) {
+  var lines = String(schedule == null ? '' : schedule).split(/\r?\n|;/).map(cleanValue).filter(String);
+  if (!lines.length && cleanValue(classesTime)) lines.push('Classes ' + cleanValue(classesTime));
+  if (cleanValue(meetingTime)) lines.push('Sacrament Meeting ' + cleanValue(meetingTime));
+  return lines;
+}
+
 /** "Classes 10:00 AM  ·  Sacrament Meeting 11:15 AM" (either part may be blank). */
 function scheduleLine(classesTime, meetingTime) {
   return [classesTime ? 'Classes ' + cleanValue(classesTime) : '',
